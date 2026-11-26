@@ -1690,6 +1690,12 @@ void set_hud_offset(int type, int idx, float x, float y, float z)
 		hi->m_measures.m_hands_offset[type][idx].set(x, y, z);
 }
 
+// RailWorks: lets scripts check they are running on the RailWorks engine build
+int railworks_version()
+{
+	return 1;
+}
+
 void set_hud_offset(int type, int idx, const Fvector& offs)
 {
     set_hud_offset(type, idx, offs.x, offs.y, offs.z);
@@ -3253,7 +3259,8 @@ void CLevel::script_register(lua_State* L)
 		def("get_arm_ik_enabled", get_arm_ik_enabled),
 		def("set_hud_offset", (void (*)(int, int, float, float, float))(set_hud_offset)),
 		def("set_hud_offset", (void (*)(int, int, const Fvector&))(set_hud_offset)),
-		def("get_hud_transform", get_hud_transform)
+		def("get_hud_transform", get_hud_transform),
+		def("railworks_version", railworks_version)
 	];
 
 	module(L, "relation_registry")
