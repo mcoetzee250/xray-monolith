@@ -627,6 +627,21 @@ Fvector CScriptGameObject::bone_position(u16 bone_id, bool bHud)
 	return bone_transform(bone_id, bHud).c;
 }
 
+Fvector CScriptGameObject::bone_point(LPCSTR bone_name, const Fvector& local, bool bHud)
+{
+	if (bHud)
+	{
+		// the HUD model only exists while the item is in the player's hands
+		CHudItem* itm = smart_cast<CHudItem*>(&object());
+		if (itm && !itm->HudItemData())
+			return object().Position();
+	}
+	Fmatrix m = bone_transform(bone_name, bHud, false);
+	Fvector res;
+	m.transform_tiny(res, local);
+	return res;
+}
+
 Fvector CScriptGameObject::bone_direction(u16 bone_id, bool bHud)
 {
 	Fmatrix matrix = bone_transform(bone_id, bHud);

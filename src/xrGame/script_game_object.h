@@ -1171,6 +1171,8 @@ public:
 	Fmatrix bone_transform(LPCSTR bone_name) { return bone_transform(bone_id(bone_name), false, false); }
 
 	Fvector bone_position(u16 bone_id, bool bHud);
+	// RailWorks: world position of a point given in a bone's local space (HUD or world model)
+	Fvector bone_point(LPCSTR bone_name, const Fvector& local, bool bHud);
 	Fvector bone_position(u16 bone_id) { return bone_position(bone_id, false); }
 	Fvector bone_position(LPCSTR bone_name, bool bHud) { return bone_position(bone_id(bone_name, bHud), bHud); }
 	Fvector bone_position(LPCSTR bone_name) { return bone_position(bone_id(bone_name), false); }

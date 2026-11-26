@@ -1693,7 +1693,7 @@ void set_hud_offset(int type, int idx, float x, float y, float z)
 // RailWorks: lets scripts check they are running on the RailWorks engine build
 int railworks_version()
 {
-	return 1;
+	return 2;
 }
 
 void set_hud_offset(int type, int idx, const Fvector& offs)
