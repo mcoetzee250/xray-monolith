@@ -1693,7 +1693,20 @@ void set_hud_offset(int type, int idx, float x, float y, float z)
 // RailWorks: lets scripts check they are running on the RailWorks engine build
 int railworks_version()
 {
-	return 2;
+	return 3;
+}
+
+// RailWorks: show/hide the first-person arms (for the modding screen). The engine keeps the left arm
+// on m_model_2 and the right arm on m_model; the other arm of each model stays hidden as before.
+void railworks_set_hands_visible(bool visible)
+{
+	if (!g_player_hud || !g_player_hud->m_model || !g_player_hud->m_model_2) return;
+	IKinematics* right = g_player_hud->m_model->dcast_PKinematics();
+	IKinematics* left = g_player_hud->m_model_2->dcast_PKinematics();
+	const u16 r = right->LL_BoneID("r_clavicle");
+	const u16 l = left->LL_BoneID("l_clavicle");
+	if (r != BI_NONE) right->LL_SetBoneVisible(r, visible ? TRUE : FALSE, TRUE);
+	if (l != BI_NONE) left->LL_SetBoneVisible(l, visible ? TRUE : FALSE, TRUE);
 }
 
 void set_hud_offset(int type, int idx, const Fvector& offs)
@@ -3260,7 +3273,8 @@ void CLevel::script_register(lua_State* L)
 		def("set_hud_offset", (void (*)(int, int, float, float, float))(set_hud_offset)),
 		def("set_hud_offset", (void (*)(int, int, const Fvector&))(set_hud_offset)),
 		def("get_hud_transform", get_hud_transform),
-		def("railworks_version", railworks_version)
+		def("railworks_version", railworks_version),
+		def("set_hands_visible", railworks_set_hands_visible)
 	];
 
 	module(L, "relation_registry")
