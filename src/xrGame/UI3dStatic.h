@@ -25,6 +25,10 @@ public:
 
     virtual void Draw();
 
+    // RailWorks: where a point on the shown object's model lands, in UI coordinates (1024 x 768).
+    // bone_name may be empty for model space. Valid after the widget has drawn once (returns -1,-1 before).
+    Fvector2 ProjectPoint(LPCSTR bone_name, const Fvector& local);
+
 protected:
     Fvector m_angle;
     float dist, m_scale;
@@ -37,6 +41,12 @@ protected:
     Fmatrix DrawVisualIcon(IRenderVisual* visual, vis_data& vis_data, const Frect& target_rect,
         float target_width, float target_height, float target_aspect);
     void DrawAttachmentIcon(script_attachment* att, const Fmatrix& matrix, IKinematics* parent);
+
+    // RailWorks: transform used for the last draw (model -> item space) and the target it was drawn into
+    Fmatrix m_lastFit;
+    Frect m_lastTargetRect;
+    float m_lastTargetW, m_lastTargetH, m_lastTargetAspect;
+    bool m_lastValid;
 
     CGameObject* m_pCurrentItem;
     u16 m_currentItemId;

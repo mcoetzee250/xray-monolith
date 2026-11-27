@@ -67,6 +67,10 @@ CUI3dStatic::CUI3dStatic()
     dist = DIST;
     m_atlasFrame = u32(-1);
     m_atlasShaderCreated = false;
+    m_lastValid = false;
+    m_lastFit.identity();
+    m_lastTargetRect.set(0.f, 0.f, 0.f, 0.f);
+    m_lastTargetW = m_lastTargetH = m_lastTargetAspect = 1.f;
     m_atlasRect.set(0.f, 0.f, 0.f, 0.f);
     m_atlasContentRect.set(0.f, 0.f, 0.f, 0.f);
     m_atlasDrawMargin.set(0.f, 0.f);
@@ -356,6 +360,15 @@ Fmatrix CUI3dStatic::DrawVisualIcon(IRenderVisual* visual, vis_data& vis_data, c
     Fmatrix matrix = fit_transform;
     matrix.mulA_43(Fmatrix().scale(scale, scale, scale));
     matrix.mulA_43(Fmatrix().translate(right_item_offset, up_item_offset, dist));
+    if (visual == (m_pCurrentItem ? m_pCurrentItem->Visual() : m_pFakeVisual))
+    {
+        m_lastFit = matrix;
+        m_lastTargetRect = target_rect;
+        m_lastTargetW = target_width;
+        m_lastTargetH = target_height;
+        m_lastTargetAspect = target_aspect;
+        m_lastValid = true;
+    }
     matrix.mulA_43(camera_matrix);
 
     ::Render->set_Transform(&matrix);
@@ -434,4 +447,42 @@ void CUI3dStatic::SetVisual(LPCSTR name)
         kinematics->CalculateBones(TRUE);
 
     m_bFirstUpdate = true;
+}
+
+// RailWorks: model point -> UI coordinates, using the transform of the last draw (orthographic, see DrawVisualIcon)
+Fvector2 CUI3dStatic::ProjectPoint(LPCSTR bone_name, const Fvector& local)
+{
+    Fvector2 res;
+    res.set(-1.f, -1.f);
+    if (!m_lastValid || !ValidateCurrentItem())
+        return res;
+
+    Fvector p = local;
+    IKinematics* K = m_pCurrentItem->Visual() ? m_pCurrentItem->Visual()->dcast_PKinematics() : nullptr;
+    if (K && bone_name && bone_name[0])
+    {
+        const u16 id = K->LL_BoneID(bone_name);
+        if (id != BI_NONE)
+            K->LL_GetTransform(id).transform_tiny(p, local);
+    }
+
+    Fvector item;
+    m_lastFit.transform_tiny(item, p);
+
+    // item space -> target pixels (inverse of FromTargetToItem)
+    const float halfwidth = m_lastTargetW * 0.5f;
+    const float halfheight = m_lastTargetH * 0.5f;
+    const float half_view_height = UI_3D_ICON_ORTHO_HEIGHT * 0.5f;
+    const float half_view_width = half_view_height / m_lastTargetAspect;
+    const float tx = item.x * halfwidth / half_view_width + halfwidth;
+    const float ty = halfheight - item.y * halfheight / half_view_height;
+
+    // target rect -> this widget's rect on screen
+    Frect wr;
+    GetAbsoluteRect(wr);
+    const float rw = _max(m_lastTargetRect.width(), EPS_S);
+    const float rh = _max(m_lastTargetRect.height(), EPS_S);
+    res.x = wr.left + (tx - m_lastTargetRect.left) / rw * wr.width();
+    res.y = wr.top + (ty - m_lastTargetRect.top) / rh * wr.height();
+    return res;
 }

@@ -1693,7 +1693,7 @@ void set_hud_offset(int type, int idx, float x, float y, float z)
 // RailWorks: lets scripts check they are running on the RailWorks engine build
 int railworks_version()
 {
-	return 3;
+	return 4;
 }
 
 // RailWorks: show/hide the first-person arms (for the modding screen). The engine keeps the left arm
